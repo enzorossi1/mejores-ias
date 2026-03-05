@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mejores opciones de IAs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171e;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --claude: #d4956a;
+    --gemini: #4f9ef8;
+    --chatgpt: #19c37d;
+    --notebook: #b39ddb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #e8e8f0 0%, #7a7a9a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .filter-btn {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover { border-color: var(--text); color: var(--text); }
+  .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+  /* RECOMMENDATION BANNER */
+  .recommendation {
+    max-width: 1200px;
+    margin: 0 auto 28px auto;
+    padding: 18px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-size: 0.92rem;
+    color: #c8c8d8;
+    line-height: 1.65;
+    display: none;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .recommendation.visible { display: flex; }
+  .recommendation strong { color: var(--text); }
+
+  /* CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto 60px auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  }
+
+  .card:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+
+  .card.dimmed {
+    opacity: 0.3;
+    transform: scale(0.97);
+  }
+
+  .card.highlighted {
+    border-color: transparent;
+    box-shadow: 0 0 0 2px currentColor;
+  }
+
+  .card.claude.highlighted { box-shadow: 0 0 0 2px var(--claude); }
+  .card.gemini.highlighted { box-shadow: 0 0 0 2px var(--gemini); }
+  .card.chatgpt.highlighted { box-shadow: 0 0 0 2px var(--chatgpt); }
+  .card.notebook.highlighted { box-shadow: 0 0 0 2px var(--notebook); }
+
+  .best-badge {
+    display: none;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+    width: fit-content;
+  }
+
+  .card.highlighted .best-badge { display: block; }
+  .card.claude .best-badge { background: rgba(212,149,106,0.2); color: var(--claude); }
+  .card.gemini .best-badge { background: rgba(79,158,248,0.2); color: var(--gemini); }
+  .card.chatgpt .best-badge { background: rgba(25,195,125,0.2); color: var(--chatgpt); }
+  .card.notebook .best-badge { background: rgba(179,157,219,0.2); color: var(--notebook); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .card.claude::before { background: var(--claude); }
+  .card.gemini::before { background: var(--gemini); }
+  .card.chatgpt::before { background: var(--chatgpt); }
+  .card.notebook::before { background: var(--notebook); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .claude .icon { background: rgba(212,149,106,0.15); }
+  .gemini .icon { background: rgba(79,158,248,0.15); }
+  .chatgpt .icon { background: rgba(25,195,125,0.15); }
+  .notebook .icon { background: rgba(179,157,219,0.15); }
+
+  .card-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .claude .card-header h2 { color: var(--claude); }
+  .gemini .card-header h2 { color: var(--gemini); }
+  .chatgpt .card-header h2 { color: var(--chatgpt); }
+  .notebook .card-header h2 { color: var(--notebook); }
+
+  .card-header span {
+    display: block;
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+
+  .tag {
+    font-size: 0.78rem;
+    padding: 4px 11px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+
+  .claude .tag { color: var(--claude); border-color: rgba(212,149,106,0.3); background: rgba(212,149,106,0.07); }
+  .gemini .tag { color: var(--gemini); border-color: rgba(79,158,248,0.3); background: rgba(79,158,248,0.07); }
+  .chatgpt .tag { color: var(--chatgpt); border-color: rgba(25,195,125,0.3); background: rgba(25,195,125,0.07); }
+  .notebook .tag { color: var(--notebook); border-color: rgba(179,157,219,0.3); background: rgba(179,157,219,0.07); }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .open-btn:hover { opacity: 0.8; }
+  .claude .open-btn { background: rgba(212,149,106,0.2); color: var(--claude); }
+  .gemini .open-btn { background: rgba(79,158,248,0.2); color: var(--gemini); }
+  .chatgpt .open-btn { background: rgba(25,195,125,0.2); color: var(--chatgpt); }
+  .notebook .open-btn { background: rgba(179,157,219,0.2); color: var(--notebook); }
+
+  /* TABLE styles removed */
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    max-width: 520px;
+    width: 100%;
+    padding: 36px;
+    position: relative;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .modal.claude::before { background: var(--claude); }
+  .modal.gemini::before { background: var(--gemini); }
+  .modal.chatgpt::before { background: var(--chatgpt); }
+  .modal.notebook::before { background: var(--notebook); }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: var(--surface); color: var(--text); }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .modal.claude h2 { color: var(--claude); }
+  .modal.gemini h2 { color: var(--gemini); }
+  .modal.chatgpt h2 { color: var(--chatgpt); }
+  .modal.notebook h2 { color: var(--notebook); }
+
+  .modal-subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 24px;
+  }
+
+  .modal-section { margin-bottom: 20px; }
+
+  .modal-section h3 {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .modal-section p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #c8c8d8;
+  }
+
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .modal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    width: 100%;
+    justify-content: center;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .modal-link:hover { opacity: 0.85; transform: translateY(-1px); }
+  .modal.claude .modal-link { background: var(--claude); color: #1a0e08; }
+  .modal.gemini .modal-link { background: var(--gemini); color: #050e1a; }
+  .modal.chatgpt .modal-link { background: var(--chatgpt); color: #041a0e; }
+  .modal.notebook .modal-link { background: var(--notebook); color: #0e0a1a; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mejores opciones de IAs</h1>
+  <p>Seleccioná una categoría para ver qué IA te conviene más</p>
+</header>
+
+<!-- FILTROS -->
+<div class="filters">
+  <button class="filter-btn active" onclick="filterCards('all', this)">Todas</button>
+  <button class="filter-btn" onclick="filterCards('trabajo', this)">💼 Trabajo</button>
+  <button class="filter-btn" onclick="filterCards('universidad', this)">🎓 Universidad</button>
+  <button class="filter-btn" onclick="filterCards('deporte', this)">💪 Deporte</button>
+  <button class="filter-btn" onclick="filterCards('metas', this)">🎯 Metas personales</button>
+  <button class="filter-btn" onclick="filterCards('finanzas', this)">💰 Finanzas</button>
+  <button class="filter-btn" onclick="filterCards('razonamiento', this)">🧠 Razonamiento</button>
+  <button class="filter-btn" onclick="filterCards('simplificar', this)">✍️ Simplificar textos</button>
+  <button class="filter-btn" onclick="filterCards('productividad', this)">⚡ Productividad</button>
+  <button class="filter-btn" onclick="filterCards('programacion', this)">💻 Programación</button>
+  <button class="filter-btn" onclick="filterCards('idiomas', this)">🌍 Idiomas</button>
+  <button class="filter-btn" onclick="filterCards('creatividad', this)">🎨 Creatividad</button>
+  <button class="filter-btn" onclick="filterCards('busqueda', this)">🔍 Búsqueda de info</button>
+  <button class="filter-btn" onclick="filterCards('diseno', this)">✏️ Diseño</button>
+</div>
+
+<!-- BANNER DE RECOMENDACIÓN -->
+<div class="recommendation" id="recommendation-banner">
+  <span>⭐</span>
+  <span id="recommendation-text"></span>
+</div>
+
+<!-- CARDS -->
+<div class="grid">
+
+  <div class="card claude" id="card-claude" onclick="openModal('claude')">
+    <div class="card-header">
+      <div class="icon">🟠</div>
+      <div><h2>Claude</h2><span>Anthropic · Gratuito</span></div>
+    </div>
+    <span class="best-badge">⭐ Mejor opción</span>
+    <div class="tags">
+      <span class="tag">Análisis profundo</span>
+      <span class="tag">Redacción</span>
+      <span class="tag">Simplificar textos</span>
+      <span class="tag">Lenguaje claro</span>
+      <span class="tag">Razonamiento</span>
+    </div>
+    <div class="card-footer">
+      <span class="hint">👆 Clickeá para más detalle</span>
+      <a class="open-btn" href="https://claude.ai" target="_blank" onclick="event.stopPropagation()">Abrir ↗</a>
+    </div>
+  </div>
+
+  <div class="card gemini" id="card-gemini" onclick="openModal('gemini')">
+    <div class="card-header">
+      <div class="icon">🔵</div>
+      <div><h2>Gemini</h2><span>Google · Plan pago</span></div>
+    </div>
+    <span class="best-badge">⭐ Mejor opción</span>
+    <div class="tags">
+      <span class="tag">Búsquedas en tiempo real</span>
+      <span class="tag">Finanzas</span>
+      <span class="tag">Gmail / Drive</span>
+      <span class="tag">Noticias</span>
+      <span class="tag">Tareas rápidas</span>
+    </div>
+    <div class="card-footer">
+      <span class="hint">👆 Clickeá para más detalle</span>
+      <a class="open-btn" href="https://gemini.google.com" target="_blank" onclick="event.stopPropagation()">Abrir ↗</a>
+    </div>
+  </div>
+
+  <div class="card chatgpt" id="card-chatgpt" onclick="openModal('chatgpt')">
+    <div class="card-header">
+      <div class="icon">🟢</div>
+      <div><h2>ChatGPT</h2><span>OpenAI · Gratuito / Pago</span></div>
+    </div>
+    <span class="best-badge">⭐ Mejor opción</span>
+    <div class="tags">
+      <span class="tag">Versatilidad general</span>
+      <span class="tag">Plugins y herramientas</span>
+      <span class="tag">Imágenes (DALL·E)</span>
+      <span class="tag">Código</span>
+      <span class="tag">Tareas creativas</span>
+    </div>
+    <div class="card-footer">
+      <span class="hint">👆 Clickeá para más detalle</span>
+      <a class="open-btn" href="https://chatgpt.com" target="_blank" onclick="event.stopPropagation()">Abrir ↗</a>
+    </div>
+  </div>
+
+  <div class="card notebook" id="card-notebook" onclick="openModal('notebook')">
+    <div class="card-header">
+      <div class="icon">📓</div>
+      <div><h2>NotebookLM</h2><span>Google · Gratuito</span></div>
+    </div>
+    <span class="best-badge">⭐ Mejor opción</span>
+    <div class="tags">
+      <span class="tag">Estudiar con material propio</span>
+      <span class="tag">Resumir PDFs</span>
+      <span class="tag">Preparar exámenes</span>
+      <span class="tag">Analizar documentos</span>
+    </div>
+    <div class="card-footer">
+      <span class="hint">👆 Clickeá para más detalle</span>
+      <a class="open-btn" href="https://notebooklm.google.com" target="_blank" onclick="event.stopPropagation()">Abrir ↗</a>
+    </div>
+  </div>
+
+</div>
+
+
+
+<footer>Generado con Claude · Tu guía personalizada de herramientas IA</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+
+  <div class="modal claude" id="modal-claude">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h2>Claude</h2>
+    <p class="modal-subtitle">Anthropic · Plan gratuito disponible</p>
+    <div class="modal-section">
+      <h3>¿Para qué usarlo?</h3>
+      <p>La mejor opción cuando necesitás precisión y profundidad. Claude está diseñado para razonar con cuidado, analizar textos complejos y explicar cualquier tema con claridad. Destaca por reconocer sus propios límites en lugar de inventar respuestas.</p>
+    </div>
+    <div class="modal-section">
+      <h3>Casos de uso</h3>
+      <div class="modal-tags tags claude">
+        <span class="tag">Redacción profesional</span>
+        <span class="tag">Simplificar textos</span>
+        <span class="tag">Razonamiento paso a paso</span>
+        <span class="tag">Análisis de documentos</span>
+        <span class="tag">Trabajo e investigación</span>
+        <span class="tag">Explicaciones en lenguaje claro</span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Limitación principal</h3>
+      <p>No tiene acceso a datos en tiempo real. Para noticias o precios del día, Gemini es mejor opción.</p>
+    </div>
+    <a class="modal-link" href="https://claude.ai" target="_blank">Iniciar sesión en Claude ↗</a>
+  </div>
+
+  <div class="modal gemini" id="modal-gemini">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h2>Gemini</h2>
+    <p class="modal-subtitle">Google · Gratuito / Plan pago disponible</p>
+    <div class="modal-section">
+      <h3>¿Para qué usarlo?</h3>
+      <p>La mejor opción para todo lo que requiere información actual o integración con el ecosistema de Google. Tiene acceso a búsqueda web en tiempo real, lo que lo diferencia del resto para consultas sobre el presente.</p>
+    </div>
+    <div class="modal-section">
+      <h3>Casos de uso</h3>
+      <div class="modal-tags tags gemini">
+        <span class="tag">Noticias en tiempo real</span>
+        <span class="tag">Finanzas y mercados</span>
+        <span class="tag">Gmail y Drive</span>
+        <span class="tag">Búsqueda web integrada</span>
+        <span class="tag">Tareas operativas rápidas</span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Limitación principal</h3>
+      <p>Menos preciso que Claude en razonamiento profundo o redacción muy elaborada.</p>
+    </div>
+    <a class="modal-link" href="https://gemini.google.com" target="_blank">Iniciar sesión en Gemini ↗</a>
+  </div>
+
+  <div class="modal chatgpt" id="modal-chatgpt">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h2>ChatGPT</h2>
+    <p class="modal-subtitle">OpenAI · Gratuito / Plus $20/mes</p>
+    <div class="modal-section">
+      <h3>¿Para qué usarlo?</h3>
+      <p>El más versátil del ecosistema. Ideal para tareas creativas, generación de imágenes con DALL·E, código y cuando necesitás un asistente general para múltiples tipos de tareas.</p>
+    </div>
+    <div class="modal-section">
+      <h3>Casos de uso</h3>
+      <div class="modal-tags tags chatgpt">
+        <span class="tag">Generar imágenes</span>
+        <span class="tag">Código y programación</span>
+        <span class="tag">Tareas creativas</span>
+        <span class="tag">Plugins y herramientas</span>
+        <span class="tag">Versatilidad general</span>
+        <span class="tag">Análisis de datos</span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Limitación principal</h3>
+      <p>Puede "alucinar" más que Claude en temas que requieren precisión, como medicina.</p>
+    </div>
+    <a class="modal-link" href="https://chatgpt.com" target="_blank">Iniciar sesión en ChatGPT ↗</a>
+  </div>
+
+  <div class="modal notebook" id="modal-notebook">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h2>NotebookLM</h2>
+    <p class="modal-subtitle">Google · Gratuito</p>
+    <div class="modal-section">
+      <h3>¿Para qué usarlo?</h3>
+      <p>La mejor opción cuando querés trabajar con tu propio material. Cargás documentos, PDFs o apuntes y la IA los analiza exclusivamente a partir de ellos. Ideal para estudiar, investigar o profundizar en contenido que vos mismo seleccionás.</p>
+    </div>
+    <div class="modal-section">
+      <h3>Casos de uso</h3>
+      <div class="modal-tags tags notebook">
+        <span class="tag">Estudiar con apuntes propios</span>
+        <span class="tag">Resumir PDFs</span>
+        <span class="tag">Preparar exámenes</span>
+        <span class="tag">Analizar documentos cargados</span>
+        <span class="tag">Generar podcasts desde archivos</span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Limitación principal</h3>
+      <p>Solo trabaja con lo que vos cargás. No busca información externa ni genera contenido desde cero.</p>
+    </div>
+    <a class="modal-link" href="https://notebooklm.google.com/" target="_blank">Iniciar sesión en NotebookLM ↗</a>
+  </div>
+
+</div>
+
+<script>
+  // Mapa de categorías → herramienta recomendada y razón
+  const recommendations = {
+    trabajo:       { best: 'claude',   text: '💼 Para <strong>trabajo</strong>, la mejor opción es <strong>Claude</strong>. ¿Por qué? En entornos laborales la precisión importa. Claude está diseñado para razonar con cuidado, admitir cuando no tiene certeza y evitar respuestas inventadas — lo cual es clave cuando una respuesta incorrecta puede tener consecuencias reales en decisiones profesionales.' },
+    universidad:   { best: 'notebook', text: '🎓 Para <strong>universidad</strong>, la mejor opción es <strong>NotebookLM</strong>. ¿Por qué? Porque trabaja directamente con el material que vos cargás — apuntes, PDFs, bibliografía. En lugar de darte información genérica, analiza exactamente lo que tenés que estudiar. Es como tener un tutor que leyó los mismos textos que vos.' },
+    deporte:       { best: 'chatgpt',  text: '💪 Para <strong>deporte</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Su versatilidad lo hace ideal para este contexto: puede armar rutinas, calcular progresiones, sugerir dietas, adaptar planes según el objetivo (fuerza, resistencia, pérdida de peso) y responder preguntas variadas sobre entrenamiento y recuperación.' },
+    metas:         { best: 'chatgpt',  text: '🎯 Para <strong>metas personales</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Tiene la versatilidad necesaria para ayudarte a estructurar objetivos de cualquier tipo, diseñar hábitos, crear planes de acción paso a paso y hacer seguimiento del progreso — sin importar en qué área de tu vida estés trabajando.' },
+    finanzas:      { best: 'gemini',   text: '💰 Para <strong>finanzas</strong>, la mejor opción es <strong>Gemini</strong>. ¿Por qué? Es la única IA de este grupo con acceso a datos en tiempo real. Puede consultar precios de mercado, cotizaciones, noticias económicas actuales e integrarse con herramientas de Google como Sheets para análisis más completos.' },
+    razonamiento:  { best: 'claude',   text: '🧠 Para <strong>razonamiento</strong>, la mejor opción es <strong>Claude</strong>. ¿Por qué? Está especialmente entrenado para analizar problemas paso a paso, evaluar distintas perspectivas y llegar a conclusiones bien fundamentadas. Es el menos propenso a inventar respuestas, lo que lo hace confiable cuando necesitás pensar algo con profundidad.' },
+    simplificar:   { best: 'claude',   text: '✍️ Para <strong>simplificar textos</strong>, la mejor opción es <strong>Claude</strong>. ¿Por qué? Tiene una capacidad destacada para tomar contenido técnico, académico o denso y reescribirlo en un lenguaje claro y accesible, sin perder el significado original. Funciona muy bien con cualquier tipo de texto complejo, sin importar el tema.' },
+    productividad: { best: 'chatgpt',  text: '⚡ Para <strong>productividad</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Es el más completo para tareas del día a día: redactar emails, resumir reuniones, organizar listas, crear plantillas y automatizar flujos de trabajo. Su ecosistema de herramientas integradas lo hace especialmente potente para optimizar el tiempo.' },
+    programacion:  { best: 'claude',   text: '💻 Para <strong>programación</strong>, la mejor opción es <strong>Claude</strong>. ¿Por qué? Tiene una capacidad sobresaliente para escribir, revisar y explicar código con precisión. No solo genera soluciones — también razona sobre el problema, detecta errores con claridad y explica cada paso, lo que lo hace ideal tanto para aprender como para desarrollar.' },
+    idiomas:       { best: 'chatgpt',  text: '🌍 Para <strong>idiomas</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Es muy versátil para practicar conversación, corregir gramática, traducir con matices culturales y adaptar el tono según el contexto. Soporta una gran cantidad de idiomas con alta calidad y puede simular situaciones reales para practicar.' },
+    creatividad:   { best: 'chatgpt',  text: '🎨 Para <strong>creatividad</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Combina generación de texto creativo con la posibilidad de crear imágenes a través de DALL·E, lo que lo convierte en la herramienta más completa para proyectos creativos: historias, guiones, ideas visuales, brainstorming y mucho más.' },
+    busqueda:      { best: 'gemini',   text: '🔍 Para <strong>búsqueda de información</strong>, la mejor opción es <strong>Gemini</strong>. ¿Por qué? Es la única IA de este grupo con acceso directo a la web en tiempo real. Puede buscar, contrastar y resumir información actualizada de múltiples fuentes, lo que la hace insuperable cuando necesitás datos recientes o verificar algo del momento.' },
+    diseno:        { best: 'chatgpt',  text: '✏️ Para <strong>diseño</strong>, la mejor opción es <strong>ChatGPT</strong>. ¿Por qué? Gracias a su integración con DALL·E, es la única IA de este grupo que puede generar imágenes, ilustraciones y referencias visuales a partir de una descripción. También ayuda a crear briefs de diseño, paletas de colores, conceptos visuales y estructuras de proyectos creativos.' },
+  };
+
+  function filterCards(category, btn) {
+    // Update active button
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const banner = document.getElementById('recommendation-banner');
+    const bannerText = document.getElementById('recommendation-text');
+
+    if (category === 'all') {
+      // Reset all cards
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('highlighted', 'dimmed');
+      });
+      banner.classList.remove('visible');
+      return;
+    }
+
+    const rec = recommendations[category];
+    if (!rec) return;
+
+    // Highlight best, dim others
+    document.querySelectorAll('.card').forEach(card => {
+      if (card.id === 'card-' + rec.best) {
+        card.classList.add('highlighted');
+        card.classList.remove('dimmed');
+      } else {
+        card.classList.add('dimmed');
+        card.classList.remove('highlighted');
+      }
+    });
+
+    // Show banner
+    bannerText.innerHTML = rec.text;
+    banner.classList.add('visible');
+  }
+
+  function openModal(tool) {
+    document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+    document.getElementById('modal-' + tool).style.display = 'block';
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModalDirect() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModalDirect();
+  });
+</script>
+</body>
+</html>
